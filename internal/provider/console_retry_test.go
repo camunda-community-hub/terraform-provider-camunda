@@ -262,6 +262,23 @@ func TestRateLimitTransportDoesNotRetryOtherConflicts(t *testing.T) {
 	}
 }
 
+func TestRateLimitTransportDoesNotRetryUnrelatedInProgressConflicts(t *testing.T) {
+	tr, attempts, _ := conflictTransport("Another change to this cluster is in progress. Try again.", 5)
+	req, err := http.NewRequest(http.MethodPost, "http://console.test/clusters/c1/secrets", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	resp, err := tr.RoundTrip(req)
+	if err != nil {
+		t.Fatalf("RoundTrip: %v", err)
+	}
+
+	if resp.StatusCode != http.StatusConflict || *attempts != 1 {
+		t.Errorf("status = %d, attempts = %d, want 409 after 1 attempt", resp.StatusCode, *attempts)
+	}
+}
+
 func TestRateLimitTransportSecretsConflictStopsAtMaxRetries(t *testing.T) {
 	tr, attempts, _ := conflictTransport(secretsInProgress, 1000)
 	tr.maxWait = time.Hour

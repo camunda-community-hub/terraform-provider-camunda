@@ -116,7 +116,7 @@ func isSecretsChangeInProgress(resp *http.Response) bool {
 	}{io.MultiReader(bytes.NewReader(head), resp.Body), resp.Body}
 
 	message := strings.ToLower(string(head))
-	return strings.Contains(message, "another change") && strings.Contains(message, "in progress")
+	return strings.Contains(message, "another change to the connector secrets") && strings.Contains(message, "in progress")
 }
 
 func (t *rateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error) {
